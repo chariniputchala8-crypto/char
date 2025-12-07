@@ -122,11 +122,10 @@ My first question is: "Can you tell me about yourself and why you're interested 
                     <AlertDescription>{error}</AlertDescription>
                 </Alert>
             )}
-            <Textarea
+            <Input
               placeholder="Paste the job description here..."
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
-              className="min-h-[150px]"
             />
             <Button onClick={handleStartSession} disabled={!jobDescription} className="w-full">
               Start Interview Session
@@ -146,7 +145,7 @@ My first question is: "Can you tell me about yourself and why you're interested 
         </div>
         <Button variant="outline" onClick={resetSession}>End Session</Button>
       </CardHeader>
-      <CardContent className="flex-1 p-0 overflow-hidden">
+      <CardContent className="flex-1 overflow-hidden">
         <ScrollArea className="h-full">
           <div className="p-6 space-y-6" ref={scrollAreaRef}>
             {conversation.map((msg) => (

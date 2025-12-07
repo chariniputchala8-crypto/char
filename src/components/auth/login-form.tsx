@@ -1,4 +1,3 @@
-
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -17,7 +16,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { toast } from '@/hooks/use-toast';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useState, useTransition } from 'react';
 
 const formSchema = z.object({
@@ -47,8 +46,6 @@ export function LoginForm() {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    // Here you would typically handle real authentication
-    // For this demo, we'll just show a toast and redirect
     startTransition(() => {
         toast({
           title: "Login Successful",
@@ -56,7 +53,7 @@ export function LoginForm() {
         });
 
         if (values.role === 'admin') {
-          router.push('/admin/login'); // Or directly to /admin if login logic is unified
+          router.push('/admin');
         } else {
           router.push('/dashboard');
         }
@@ -141,7 +138,7 @@ export function LoginForm() {
           )}
         />
         <Button type="submit" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" disabled={isPending}>
-          {isPending ? 'Logging in...' : 'Log In'}
+          {isPending ? <><Loader2 className="animate-spin" /> Logging in...</> : 'Log In'}
         </Button>
       </form>
     </Form>

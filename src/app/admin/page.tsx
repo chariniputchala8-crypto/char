@@ -115,7 +115,7 @@ export default function AdminDashboardPage() {
             <CardDescription>January - June 2024</CardDescription>
           </CardHeader>
           <CardContent>
-             <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
+             <ChartContainer config={chartConfig}>
               <BarChart accessibilityLayer data={chartData}>
                 <CartesianGrid vertical={false} />
                 <XAxis

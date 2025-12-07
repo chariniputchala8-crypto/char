@@ -9,18 +9,17 @@ export function cn(...inputs: ClassValue[]) {
 
 export function getPageTitle(pathname: string): string {
   if (!pathname) return "Dashboard";
-
-  if (pathname === '/dashboard') return 'Dashboard';
-  if (pathname === '/admin') return 'Dashboard';
-
-  const segments = pathname.split('/').filter(Boolean);
   
-  if (segments.length === 0) return '';
-  
-  // Use the last segment as the title
-  const lastSegment = segments[segments.length - 1];
+  const studentDashboard = '/dashboard';
+  const adminDashboard = '/admin';
 
-  return lastSegment
+  if (pathname === studentDashboard || pathname === adminDashboard) return 'Dashboard';
+
+  // Take the last part of the path
+  const title = pathname.substring(pathname.lastIndexOf('/') + 1);
+
+  // Capitalize and replace hyphens
+  return title
     .split('-')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
