@@ -24,4 +24,5 @@ function initializeFirebase() {
 
 export { initializeFirebase };
 export * from './provider';
+export * from './firestore/use-collection';
 export { default as FirebaseClientProvider } from './client-provider';

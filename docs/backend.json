@@ -1,0 +1,50 @@
+
+{
+  "entities": {
+    "student": {
+      "title": "Student",
+      "description": "Represents a student enrolled in the college.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The full name of the student."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "The student's email address."
+        },
+        "branch": {
+          "type": "string",
+          "description": "The engineering branch the student belongs to (e.g., CSE, ECE)."
+        },
+        "cgpa": {
+          "type": "string",
+          "description": "The student's Cumulative Grade Point Average."
+        },
+        "attendance": {
+          "type": "string",
+          "description": "The student's overall attendance percentage."
+        },
+        "avatar": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL to the student's profile picture."
+        }
+      },
+      "required": ["name", "email", "branch"]
+    }
+  },
+  "auth": {
+    "providers": ["email"]
+  },
+  "firestore": {
+    "/students/{studentId}": {
+      "schema": {
+        "$ref": "#/entities/student"
+      },
+      "description": "Contains public profiles for all students."
+    }
+  }
+}
