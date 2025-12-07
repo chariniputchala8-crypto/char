@@ -14,11 +14,10 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { getPageTitle } from '@/lib/utils';
-import { Bell, LogOut, Menu, Search } from 'lucide-react';
+import { Bell, LogOut, Menu } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { AdminSidebarNav } from './admin-sidebar-nav';
-import { Input } from '../ui/input';
 
 export function AdminHeader() {
   const router = useRouter();
@@ -26,11 +25,11 @@ export function AdminHeader() {
   const adminAvatar = PlaceHolderImages.find(p => p.id === 'admin-avatar');
 
   const handleLogout = () => {
-    router.push('/admin/login');
+    router.push('/');
   };
 
-  const title = getPageTitle(pathname.replace('/admin', ''));
-  const displayTitle = title === '' ? 'Dashboard' : title;
+  const title = getPageTitle(pathname);
+  const displayTitle = title === 'Admin' ? 'Dashboard' : title.replace('Admin ', '');
 
 
   return (

@@ -31,6 +31,17 @@ export default function ProfilePage() {
     }, 1500);
   };
 
+  const handleToggleEdit = () => {
+    if (isEditing) {
+        // Here you would typically save the data
+        toast({
+            title: "Profile Updated",
+            description: "Your changes have been saved.",
+        });
+    }
+    setIsEditing(!isEditing);
+  }
+
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold font-headline">Your Profile</h1>
@@ -44,8 +55,8 @@ export default function ProfilePage() {
             <CardTitle className="text-2xl">Alex Doe</CardTitle>
             <CardDescription>alex.doe@collegecentral.edu</CardDescription>
           </div>
-          <Button variant="outline" size="icon" className="ml-auto" onClick={() => setIsEditing(!isEditing)}>
-            <Edit3 className="h-4 w-4" />
+          <Button variant="outline" size="icon" className="ml-auto" onClick={handleToggleEdit}>
+            {isEditing ? <Check className="h-4 w-4" /> : <Edit3 className="h-4 w-4" />}
           </Button>
         </CardHeader>
         <CardContent>
@@ -70,7 +81,7 @@ export default function ProfilePage() {
             </div>
             {isEditing && (
               <div className="flex justify-end">
-                <Button>Save Changes</Button>
+                <Button type="button" onClick={handleToggleEdit}>Save Changes</Button>
               </div>
             )}
           </form>

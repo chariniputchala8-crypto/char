@@ -10,10 +10,7 @@ export function cn(...inputs: ClassValue[]) {
 export function getPageTitle(pathname: string): string {
   if (!pathname) return "Dashboard";
   
-  const studentDashboard = '/dashboard';
-  const adminDashboard = '/admin';
-
-  if (pathname === studentDashboard || pathname === adminDashboard) return 'Dashboard';
+  if (pathname === '/dashboard' || pathname === '/admin') return 'Dashboard';
 
   // Take the last part of the path
   const title = pathname.substring(pathname.lastIndexOf('/') + 1);
