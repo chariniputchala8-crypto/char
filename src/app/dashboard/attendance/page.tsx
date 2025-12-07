@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { QrCode, TrendingDown, TrendingUp } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
+import { ArrowRight, QrCode, TrendingDown, TrendingUp } from "lucide-react";
 import { useState, useMemo } from "react";
 
 const courseAttendance = [
@@ -20,6 +21,7 @@ const courseAttendance = [
 
 export default function AttendancePage() {
   const [missedClasses, setMissedClasses] = useState(0);
+  const [targetPercentage, setTargetPercentage] = useState(75);
 
   const overall = useMemo(() => {
     const totalAttended = courseAttendance.reduce((sum, item) => sum + item.attended, 0);
@@ -35,6 +37,28 @@ export default function AttendancePage() {
     if (futureTotalClasses === 0) return 0;
     return Math.round((overall.totalAttended / futureTotalClasses) * 100);
   }, [missedClasses, overall.totalAttended, overall.totalClasses, overallPercentage]);
+  
+  const classesToReachTarget = useMemo(() => {
+    if (targetPercentage <= overallPercentage) {
+      return 0;
+    }
+    const requiredAttended = (targetPercentage / 100) * overall.totalClasses;
+    if (overall.totalAttended >= requiredAttended) {
+        // This case implies we need to add classes that are all attended
+        let neededClasses = 0;
+        let currentAttended = overall.totalAttended;
+        let currentTotal = overall.totalClasses;
+        while ((currentAttended / currentTotal) * 100 < targetPercentage) {
+            currentAttended++;
+            currentTotal++;
+            neededClasses++;
+            if (neededClasses > 1000) return Infinity; // circuit breaker
+        }
+        return neededClasses;
+    }
+    return Math.ceil((targetPercentage / 100 * overall.totalClasses - overall.totalAttended) / (1 - targetPercentage / 100));
+  }, [targetPercentage, overall.totalAttended, overall.totalClasses, overallPercentage]);
+
 
   return (
     <div className="grid gap-6">
@@ -98,38 +122,71 @@ export default function AttendancePage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>"What-If" Attendance Calculator</CardTitle>
-            <CardDescription>Estimate how future absences might affect your overall attendance.</CardDescription>
+            <CardTitle>Attendance Calculators</CardTitle>
+            <CardDescription>Project future attendance and plan how to meet your goals.</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-6">
             <div>
-              <Label htmlFor="missed-classes">Number of classes you might miss</Label>
-              <Input
-                id="missed-classes"
-                type="number"
-                value={missedClasses}
-                onChange={(e) => setMissedClasses(parseInt(e.target.value) || 0)}
-                min="0"
-                className="mt-1"
-              />
-            </div>
-            <div className="p-4 bg-muted rounded-lg text-center">
-              <p className="text-sm text-muted-foreground">Projected Overall Attendance</p>
-              <div className="flex items-center justify-center gap-2 mt-1">
-                <span className="text-4xl font-bold">{projectedPercentage}%</span>
-                {projectedPercentage < overallPercentage ? (
-                    <TrendingDown className="h-6 w-6 text-destructive" />
-                ) : projectedPercentage > overallPercentage ? (
-                    <TrendingUp className="h-6 w-6 text-green-600" />
-                ) : null}
+              <h3 className="font-semibold text-md mb-2">"What-If" Absence Calculator</h3>
+              <div className="space-y-2">
+                <Label htmlFor="missed-classes">If I miss</Label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    id="missed-classes"
+                    type="number"
+                    value={missedClasses}
+                    onChange={(e) => setMissedClasses(parseInt(e.target.value) || 0)}
+                    min="0"
+                    className="w-20 text-center"
+                  />
+                  <Label htmlFor="missed-classes">more class(es), my attendance will be</Label>
+                   <div className="flex items-center justify-center gap-1 font-bold text-lg p-2 bg-muted rounded-md ml-auto">
+                    <span>{projectedPercentage}%</span>
+                    {projectedPercentage < overallPercentage ? (
+                        <TrendingDown className="h-5 w-5 text-destructive" />
+                    ) : projectedPercentage > overallPercentage ? (
+                        <TrendingUp className="h-5 w-5 text-green-600" />
+                    ) : null}
+                  </div>
+                </div>
               </div>
-               <p className="text-xs text-muted-foreground mt-2">
-                This is an estimate based on your current record and {missedClasses} potential absence(s).
-              </p>
             </div>
+            
+            <Separator />
+
+            <div>
+              <h3 className="font-semibold text-md mb-2">Target Percentage Calculator</h3>
+              <div className="space-y-2">
+                 <Label htmlFor="target-percentage">To reach</Label>
+                <div className="flex items-center gap-2">
+                    <Input
+                        id="target-percentage"
+                        type="number"
+                        value={targetPercentage}
+                        onChange={(e) => setTargetPercentage(parseInt(e.target.value) || 0)}
+                        min="0"
+                        max="100"
+                        className="w-20 text-center"
+                    />
+                    <Label htmlFor="target-percentage">% attendance, I need to attend</Label>
+                </div>
+                 <div className="p-4 bg-muted rounded-lg text-center mt-2">
+                    {classesToReachTarget === 0 && targetPercentage <= overallPercentage ? (
+                         <p className="text-sm">You have already met this target!</p>
+                    ) : isFinite(classesToReachTarget) ? (
+                        <p className="text-sm">
+                            You need to attend the next <span className="font-bold text-primary">{classesToReachTarget}</span> class(es) consecutively.
+                        </p>
+                    ) : (
+                        <p className="text-sm text-destructive">This target is mathematically unreachable from your current standing.</p>
+                    )}
+                </div>
+              </div>
+            </div>
+
           </CardContent>
           <CardFooter>
-            <p className="text-xs text-muted-foreground">Note: This calculator assumes future classes are added to the total. It does not account for making up classes.</p>
+            <p className="text-xs text-muted-foreground">Note: These calculators are estimates and assume all future classes are part of the total count.</p>
           </CardFooter>
         </Card>
       </div>
