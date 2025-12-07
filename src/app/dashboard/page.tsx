@@ -2,18 +2,13 @@
 'use client';
 import {
   Activity,
-  ArrowUpRight,
   Briefcase,
   CalendarCheck,
-  CreditCard,
   FileText,
   MessageCircle,
-  Users,
 } from "lucide-react";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -21,26 +16,23 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Progress } from "@/components/ui/progress";
-import Link from "next/link";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { CollegeAssistantChat } from "@/components/chat/college-assistant-chat";
+import { useUser } from "@/firebase";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function DashboardPage() {
+  const { user, loading } = useUser();
   const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
+
+  const displayName = user?.displayName || user?.email?.split('@')[0] || "Student";
+  const welcomeMessage = `Welcome Back, ${displayName.charAt(0).toUpperCase() + displayName.slice(1)}!`;
 
   return (
     <>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold font-headline">Welcome Back, Alex!</h1>
+        <h1 className="text-2xl font-bold font-headline">{loading ? 'Loading...' : welcomeMessage}</h1>
         <div className="flex items-center gap-4">
           <p className="text-muted-foreground text-sm">
             {new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
@@ -121,6 +113,7 @@ export default function DashboardPage() {
         <Card className="col-span-4 lg:col-span-3">
           <CardHeader>
             <CardTitle>Recent Activity</CardTitle>
+            <CardDescription>Logged in as: <Badge variant="outline">{user?.email}</Badge></CardDescription>
           </CardHeader>
           <CardContent className="grid gap-8">
             <div className="flex items-center gap-4">

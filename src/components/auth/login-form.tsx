@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -18,6 +19,8 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { toast } from '@/hooks/use-toast';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useState, useTransition } from 'react';
+import { useAuth } from '@/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 
 const formSchema = z.object({
   email: z.string().email({
@@ -26,27 +29,31 @@ const formSchema = z.object({
   password: z.string().min(6, {
     message: 'Password must be at least 6 characters.',
   }),
-  role: z.enum(['student', 'teacher', 'admin'], {
+  role: z.enum(['student', 'admin'], {
     required_error: 'You need to select a role.',
   }),
 });
 
 export function LoginForm() {
   const router = useRouter();
+  const auth = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      email: '',
-      password: '',
+      email: 'alex.doe@collegecentral.edu',
+      password: 'password',
       role: 'student',
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    startTransition(() => {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    startTransition(async () => {
+      try {
+        await signInWithEmailAndPassword(auth, values.email, values.password);
+
         toast({
           title: "Login Successful",
           description: `Welcome! Redirecting to your ${values.role} dashboard...`,
@@ -57,6 +64,28 @@ export function LoginForm() {
         } else {
           router.push('/dashboard');
         }
+      } catch (error: any) {
+        console.error("Login failed:", error);
+        let errorMessage = "An unknown error occurred.";
+        switch (error.code) {
+            case 'auth/user-not-found':
+            case 'auth/wrong-password':
+            case 'auth/invalid-credential':
+                errorMessage = "Invalid email or password. Please try again.";
+                break;
+            case 'auth/invalid-email':
+                errorMessage = "Please enter a valid email address.";
+                break;
+            default:
+                errorMessage = "Failed to log in. Please try again later.";
+                break;
+        }
+        toast({
+          variant: "destructive",
+          title: "Login Failed",
+          description: errorMessage,
+        });
+      }
     });
   }
 
@@ -118,12 +147,6 @@ export function LoginForm() {
                       <RadioGroupItem value="student" />
                     </FormControl>
                     <FormLabel className="font-normal cursor-pointer">Student</FormLabel>
-                  </FormItem>
-                  <FormItem className="flex items-center space-x-2 space-y-0">
-                    <FormControl>
-                      <RadioGroupItem value="teacher" />
-                    </FormControl>
-                    <FormLabel className="font-normal cursor-pointer">Teacher</FormLabel>
                   </FormItem>
                   <FormItem className="flex items-center space-x-2 space-y-0">
                     <FormControl>

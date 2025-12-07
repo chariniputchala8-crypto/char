@@ -11,13 +11,18 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Check, Edit3, Link as LinkIcon, Loader2 } from 'lucide-react';
 import { LinkedInIcon } from '@/components/icons/linkedin';
 import { toast } from '@/hooks/use-toast';
-import { Separator } from '@/components/ui/separator';
+import { useUser } from '@/firebase';
 
 export default function ProfilePage() {
+  const { user } = useUser();
   const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
   const [isEditing, setIsEditing] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
+  
+  const displayName = user?.displayName || (user?.email ? user.email.split('@')[0] : 'Student');
+  const email = user?.email || 'student@collegecentral.edu';
+
 
   const handleConnectLinkedIn = () => {
     setIsConnecting(true);
@@ -49,11 +54,11 @@ export default function ProfilePage() {
         <CardHeader className="flex flex-row items-center gap-4">
           <Avatar className="h-20 w-20 border-2 border-primary">
             <AvatarImage src={userAvatar?.imageUrl} alt="User Avatar" data-ai-hint={userAvatar?.imageHint} />
-            <AvatarFallback>AX</AvatarFallback>
+            <AvatarFallback>{displayName.charAt(0).toUpperCase()}</AvatarFallback>
           </Avatar>
           <div>
-            <CardTitle className="text-2xl">Alex Doe</CardTitle>
-            <CardDescription>alex.doe@collegecentral.edu</CardDescription>
+            <CardTitle className="text-2xl">{displayName}</CardTitle>
+            <CardDescription>{email}</CardDescription>
           </div>
           <Button variant="outline" size="icon" className="ml-auto" onClick={handleToggleEdit}>
             {isEditing ? <Check className="h-4 w-4" /> : <Edit3 className="h-4 w-4" />}
@@ -64,11 +69,11 @@ export default function ProfilePage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="name">Full Name</Label>
-                <Input id="name" defaultValue="Alex Doe" disabled={!isEditing} />
+                <Input id="name" defaultValue={displayName} disabled={!isEditing} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>
-                <Input id="email" type="email" defaultValue="alex.doe@collegecentral.edu" disabled />
+                <Input id="email" type="email" defaultValue={email} disabled />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="branch">Branch</Label>
