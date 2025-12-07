@@ -28,7 +28,7 @@ const getBadgeVariant = (status: Status): 'secondary' | 'outline' => {
         case 'Placed':
             return 'secondary';
         case 'Interviewing':
-            return 'secondary';
+            return 'outline';
         case 'Applied':
             return 'outline';
         default:

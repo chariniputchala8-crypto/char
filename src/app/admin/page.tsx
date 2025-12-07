@@ -30,6 +30,7 @@ import {
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 import { useEffect, useState } from "react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const chartConfig = {
   total: {
@@ -49,6 +50,7 @@ const recentPlacements = [
 
 export default function AdminDashboardPage() {
   const [chartData, setChartData] = useState<ChartData[]>([]);
+  const [loadingChart, setLoadingChart] = useState(true);
 
   useEffect(() => {
     // Generate data on the client to avoid hydration mismatch
@@ -60,6 +62,7 @@ export default function AdminDashboardPage() {
       { month: "May", total: Math.floor(Math.random() * 100) + 50 },
       { month: "June", total: Math.floor(Math.random() * 100) + 50 },
     ]);
+    setLoadingChart(false);
   }, []);
   
   const getAvatar = (id: string) => PlaceHolderImages.find(p => p.id === id);
@@ -115,6 +118,9 @@ export default function AdminDashboardPage() {
             <CardDescription>January - June 2024</CardDescription>
           </CardHeader>
           <CardContent>
+            {loadingChart ? (
+              <Skeleton className="h-[350px] w-full" />
+            ) : (
              <ChartContainer config={chartConfig}>
               <BarChart accessibilityLayer data={chartData}>
                 <CartesianGrid vertical={false} />
@@ -132,6 +138,7 @@ export default function AdminDashboardPage() {
                 <Bar dataKey="total" fill="var(--color-total)" radius={4} />
               </BarChart>
             </ChartContainer>
+            )}
           </CardContent>
         </Card>
         <Card>

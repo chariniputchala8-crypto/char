@@ -2,8 +2,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { onSnapshot, Query, DocumentData, collection, getFirestore } from 'firebase/firestore';
-import { useFirebase } from '../provider';
+import { onSnapshot, Query, DocumentData } from 'firebase/firestore';
 
 interface UseCollectionResponse<T> {
   data: T[] | null;
