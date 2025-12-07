@@ -34,6 +34,31 @@
         }
       },
       "required": ["name", "email", "branch"]
+    },
+    "company": {
+      "title": "Company",
+      "description": "Represents a company that offers internships or placements.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the company."
+        },
+        "description": {
+          "type": "string",
+          "description": "A short description of the company and what it does."
+        },
+        "industry": {
+          "type": "string",
+          "description": "The industry the company belongs to (e.g., Tech, Finance)."
+        },
+        "website": {
+            "type": "string",
+            "format": "uri",
+            "description": "The company's official website."
+        }
+      },
+      "required": ["name", "industry", "website"]
     }
   },
   "auth": {
@@ -45,6 +70,12 @@
         "$ref": "#/entities/student"
       },
       "description": "Contains public profiles for all students."
+    },
+    "/companies/{companyId}": {
+      "schema": {
+        "$ref": "#/entities/company"
+      },
+      "description": "Contains information about partner companies."
     }
   }
 }

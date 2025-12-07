@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Settings,
   Users,
+  Building2,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -15,6 +16,7 @@ const navItems = [
   { href: "/admin", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/admin/students", icon: Users, label: "Students" },
   { href: "/admin/placements", icon: Briefcase, label: "Placements" },
+  { href: "/admin/companies", icon: Building2, label: "Companies" },
   { href: "/admin/settings", icon: Settings, label: "Settings" },
 ];
 
