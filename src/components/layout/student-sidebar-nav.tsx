@@ -10,6 +10,7 @@ import {
   FileText,
   MessagesSquare,
   Map,
+  Calendar as CalendarIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -18,6 +19,7 @@ const navItems = [
   { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { href: "/dashboard/attendance", icon: CalendarCheck, label: "Attendance" },
   { href: "/dashboard/placements", icon: Briefcase, label: "Placements", badge: "6" },
+  { href: "/dashboard/events", icon: CalendarIcon, label: "Events" },
   { href: "/dashboard/resume", icon: FileText, label: "Resume Assistant" },
   { href: "/dashboard/interview-simulator", icon: MessagesSquare, label: "Interview Simulator" },
   { href: "/dashboard/skill-roadmap", icon: Map, label: "Skill Roadmap" },
