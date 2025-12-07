@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ArrowRight, Briefcase, Building, Clock, MapPin, Search } from "lucide-react";
+import { useState } from "react";
 
-const placements = [
+const placementsList = [
   {
     company: "Innovate Inc.",
     role: "Software Engineer Intern",
@@ -53,6 +54,14 @@ const placements = [
 
 
 export default function PlacementsPage() {
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const filteredPlacements = placementsList.filter(job => 
+    job.role.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    job.company.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    job.location.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <div className="space-y-6">
        <div className="bg-card p-6 rounded-lg border">
@@ -65,12 +74,14 @@ export default function PlacementsPage() {
             <Input
                 placeholder="Search by company, role, or location..."
                 className="pl-10"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
             />
         </div>
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {placements.map((job, index) => (
+        {filteredPlacements.map((job, index) => (
           <Card key={index} className="flex flex-col hover:shadow-lg transition-shadow duration-300">
             <CardHeader>
               <div className="flex items-start justify-between">
@@ -103,6 +114,12 @@ export default function PlacementsPage() {
           </Card>
         ))}
       </div>
+      {filteredPlacements.length === 0 && (
+        <div className="text-center py-10">
+          <p className="text-lg font-semibold">No matching opportunities found.</p>
+          <p className="text-muted-foreground">Try adjusting your search terms.</p>
+        </div>
+      )}
     </div>
   );
 }

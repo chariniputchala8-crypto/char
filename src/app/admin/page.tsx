@@ -1,10 +1,11 @@
 
+'use client';
+
 import {
   Activity,
   ArrowUpRight,
   Briefcase,
   CalendarCheck,
-  DollarSign,
   Users,
 } from "lucide-react";
 import Link from "next/link";
@@ -13,7 +14,6 @@ import {
   AvatarFallback,
   AvatarImage,
 } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -23,28 +23,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
+import { useEffect, useState } from "react";
 
-const chartData = [
-  { month: "January", total: Math.floor(Math.random() * 100) + 50 },
-  { month: "February", total: Math.floor(Math.random() * 100) + 50 },
-  { month: "March", total: Math.floor(Math.random() * 100) + 50 },
-  { month: "April", total: Math.floor(Math.random() * 100) + 50 },
-  { month: "May", total: Math.floor(Math.random() * 100) + 50 },
-  { month: "June", total: Math.floor(Math.random() * 100) + 50 },
-];
 const chartConfig = {
   total: {
     label: "Students",
@@ -52,7 +37,22 @@ const chartConfig = {
   },
 };
 
+type ChartData = { month: string; total: number };
+
 export default function AdminDashboardPage() {
+  const [chartData, setChartData] = useState<ChartData[]>([]);
+
+  useEffect(() => {
+    setChartData([
+      { month: "January", total: Math.floor(Math.random() * 100) + 50 },
+      { month: "February", total: Math.floor(Math.random() * 100) + 50 },
+      { month: "March", total: Math.floor(Math.random() * 100) + 50 },
+      { month: "April", total: Math.floor(Math.random() * 100) + 50 },
+      { month: "May", total: Math.floor(Math.random() * 100) + 50 },
+      { month: "June", total: Math.floor(Math.random() * 100) + 50 },
+    ]);
+  }, []);
+
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">

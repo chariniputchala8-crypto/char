@@ -1,4 +1,5 @@
 
+'use client';
 import {
   Table,
   TableBody,
@@ -48,7 +49,7 @@ export default function AdminPlacementsPage() {
                 <TableCell>{p.role}</TableCell>
                 <TableCell>{p.branch}</TableCell>
                 <TableCell>
-                  <Badge variant={p.status === 'Placed' ? 'default' : p.status === 'Interviewing' ? 'secondary' : 'outline'}>
+                  <Badge variant={p.status === 'Placed' ? 'secondary' : p.status === 'Interviewing' ? 'secondary' : 'outline'}>
                     {p.status}
                   </Badge>
                 </TableCell>
