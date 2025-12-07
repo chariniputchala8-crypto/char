@@ -53,7 +53,7 @@ export function LoginForm() {
     });
 
     if (values.role === 'admin') {
-      router.push('/admin');
+      router.push('/admin/login');
     } else {
       router.push('/dashboard');
     }
