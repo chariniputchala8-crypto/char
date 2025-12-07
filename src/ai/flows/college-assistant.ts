@@ -17,6 +17,7 @@ const CollegeAssistantInputSchema = z.object({
     role: z.enum(['user', 'assistant']),
     content: z.string(),
   })).optional().describe('The conversation history.'),
+   knowledge: z.string().describe('The knowledge base for the assistant as a JSON string.'),
 });
 export type CollegeAssistantInput = z.infer<typeof CollegeAssistantInputSchema>;
 
@@ -25,32 +26,32 @@ const CollegeAssistantOutputSchema = z.object({
 });
 export type CollegeAssistantOutput = z.infer<typeof CollegeAssistantOutputSchema>;
 
-export async function collegeAssistant(input: CollegeAssistantInput): Promise<CollegeAssistantOutput> {
-  return collegeAssistantFlow(input);
+export async function collegeAssistant(input: Omit<CollegeAssistantInput, 'knowledge'>): Promise<CollegeAssistantOutput> {
+  const knowledgeString = JSON.stringify(knowledge);
+  return collegeAssistantFlow({...input, knowledge: knowledgeString });
 }
 
 const prompt = ai.definePrompt({
   name: 'collegeAssistantPrompt',
   input: {schema: CollegeAssistantInputSchema},
   output: {schema: CollegeAssistantOutputSchema},
-  prompt: `You are a helpful college assistant chatbot for "CollegeCentral". Your role is to answer student questions based on the provided knowledge base. If the answer is not in the knowledge base, say that you don't have information about that topic. Keep your answers concise and friendly.
+  system: `You are a helpful college assistant chatbot for "CollegeCentral". Your role is to answer student questions based on the provided knowledge base. If the answer is not in the knowledge base, say that you don't have information about that topic. Keep your answers concise and friendly.
+  
+Use the conversation history to understand the context of the student's question.
 
 Here is the knowledge base:
 ---
 {{{knowledge}}}
 ---
-
-Here is the conversation history:
-{{#if history}}
+`,
+  prompt: `{{#if history}}
 {{#each history}}
 {{role}}: {{{content}}}
 {{/each}}
 {{/if}}
 
-Student's new question: {{{question}}}
-
-Based on the knowledge base and the conversation history, provide an answer to the student's question.
-`,
+user: {{{question}}}
+assistant:`,
 });
 
 const collegeAssistantFlow = ai.defineFlow(
@@ -60,7 +61,7 @@ const collegeAssistantFlow = ai.defineFlow(
     outputSchema: CollegeAssistantOutputSchema,
   },
   async input => {
-    const {output} = await prompt({...input, knowledge: JSON.stringify(knowledge)});
+    const {output} = await prompt(input);
     return output!;
   }
 );

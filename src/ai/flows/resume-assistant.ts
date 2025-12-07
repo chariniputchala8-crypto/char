@@ -1,4 +1,3 @@
-// src/ai/flows/resume-assistant.ts
 'use server';
 /**
  * @fileOverview A resume assistant AI agent that scores a resume and provides feedback.
@@ -23,9 +22,9 @@ const AnalyzeResumeInputSchema = z.object({
 export type AnalyzeResumeInput = z.infer<typeof AnalyzeResumeInputSchema>;
 
 const AnalyzeResumeOutputSchema = z.object({
-  score: z.number().describe('An overall score for the resume (out of 100).'),
-  suggestions: z.array(z.string()).describe('Specific suggestions for improving the resume.'),
-  reasoning: z.string().describe('Detailed reasoning for the score and suggestions.'),
+  score: z.number().min(0).max(100).describe('An overall score for the resume (out of 100), representing its effectiveness and quality.'),
+  suggestions: z.array(z.string()).describe('A list of specific, actionable suggestions for improving the resume.'),
+  reasoning: z.string().describe('A detailed paragraph explaining the reasoning behind the score and the suggestions provided.'),
 });
 export type AnalyzeResumeOutput = z.infer<typeof AnalyzeResumeOutputSchema>;
 
@@ -37,19 +36,28 @@ const analyzeResumePrompt = ai.definePrompt({
   name: 'analyzeResumePrompt',
   input: {schema: AnalyzeResumeInputSchema},
   output: {schema: AnalyzeResumeOutputSchema},
-  prompt: `You are a resume expert specializing in helping students improve their resumes to increase their chances of landing an interview.
+  prompt: `You are a resume expert and career coach specializing in helping students improve their resumes to maximize their chances of landing an interview.
 
-You will analyze the resume and provide a score (out of 100) along with specific suggestions for improvement. You will also provide detailed reasoning for the score and suggestions.
+**Your Task:**
+Analyze the provided resume text. If a target job description is included, tailor your analysis to how well the resume aligns with that role.
 
-Resume:
+1.  **Score:** Provide a holistic score from 0 to 100.
+2.  **Reasoning:** Write a concise paragraph explaining the "why" behind your score. Mention strengths and key areas for improvement.
+3.  **Suggestions:** Provide a list of 3-5 specific, actionable suggestions. Focus on clarity, impact, keywords, and formatting.
+
+**Resume Text:**
+---
 {{resumeText}}
+---
 
 {{#if dreamJobDescription}}
-Dream Job Description:
+**Target Job Description:**
+---
 {{dreamJobDescription}}
-{{\/if}}
+---
+{{/if}}
 
-Now provide the resume analysis, score, suggestions, and reasoning.
+Now, provide your analysis in the required JSON format.
 `,
 });
 
