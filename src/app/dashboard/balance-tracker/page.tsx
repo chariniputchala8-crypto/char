@@ -92,23 +92,32 @@ export default function BalanceTrackerPage() {
              {activities.length > 0 && chartData.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
-                    <Pie data={chartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={120} labelLine={false} label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
-                        if (percent === 0) return null;
-                        const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
-                        const x = cx + radius * Math.cos(-midAngle * (Math.PI / 180));
-                        const y = cy + radius * Math.sin(-midAngle * (Math.PI / 180));
-                        return (
-                          <text x={x} y={y} fill="white" textAnchor={x > cx ? 'start' : 'end'} dominantBaseline="central">
-                            {`${(percent * 100).toFixed(0)}%`}
-                          </text>
-                        );
-                      }}>
-                        {chartData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                        ))}
-                    </Pie>
-                    <Tooltip formatter={(value: number) => `${value.toFixed(1)} hours`} />
-                    <Legend />
+                        <Pie 
+                            data={chartData} 
+                            dataKey="value" 
+                            nameKey="name" 
+                            cx="50%" 
+                            cy="50%" 
+                            outerRadius={120} 
+                            labelLine={false} 
+                            label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
+                                if (percent === 0) return null;
+                                const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+                                const x = cx + radius * Math.cos(-midAngle * (Math.PI / 180));
+                                const y = cy + radius * Math.sin(-midAngle * (Math.PI / 180));
+                                return (
+                                <text x={x} y={y} fill="white" textAnchor={x > cx ? 'start' : 'end'} dominantBaseline="central">
+                                    {`${(percent * 100).toFixed(0)}%`}
+                                </text>
+                                );
+                            }}
+                        >
+                            {chartData.map((entry, index) => (
+                            <Cell key={`cell-${index}`} fill={entry.color} />
+                            ))}
+                        </Pie>
+                        <Tooltip formatter={(value: number) => `${value.toFixed(1)} hours`} />
+                        <Legend />
                     </PieChart>
                 </ResponsiveContainer>
              ) : (

@@ -21,6 +21,21 @@ const placements = [
   { student: "Liam Garcia", company: "CloudSphere", role: "Cloud Engineer", status: "Interviewing", branch: "IT" },
 ];
 
+type Status = "Placed" | "Interviewing" | "Applied";
+
+const getBadgeVariant = (status: Status): 'secondary' | 'outline' => {
+    switch (status) {
+        case 'Placed':
+            return 'secondary';
+        case 'Interviewing':
+            return 'secondary';
+        case 'Applied':
+            return 'outline';
+        default:
+            return 'outline';
+    }
+}
+
 
 export default function AdminPlacementsPage() {
   return (
@@ -49,7 +64,7 @@ export default function AdminPlacementsPage() {
                 <TableCell>{p.role}</TableCell>
                 <TableCell>{p.branch}</TableCell>
                 <TableCell>
-                  <Badge variant={p.status === 'Placed' ? 'secondary' : p.status === 'Interviewing' ? 'secondary' : 'outline'}>
+                  <Badge variant={getBadgeVariant(p.status as Status)}>
                     {p.status}
                   </Badge>
                 </TableCell>

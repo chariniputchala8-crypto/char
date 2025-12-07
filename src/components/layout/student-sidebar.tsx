@@ -1,5 +1,5 @@
 
-'use client';
+
 import Link from 'next/link';
 import { StudentSidebarNav } from './student-sidebar-nav';
 

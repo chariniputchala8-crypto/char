@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/chart";
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 import { useEffect, useState } from "react";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 const chartConfig = {
   total: {
@@ -39,10 +40,18 @@ const chartConfig = {
 
 type ChartData = { month: string; total: number };
 
+const recentPlacements = [
+    { name: "Olivia Martin", role: "Software Engineer @ Innovate Inc.", branch: "CSE", avatarId: "olivia-martin" },
+    { name: "Jackson Lee", role: "Data Analyst @ DataDriven Co.", branch: "ECE", avatarId: "jackson-lee" },
+    { name: "Isabella Nguyen", role: "AI/ML Intern @ QuantumLeap", branch: "IT", avatarId: "isabella-nguyen" },
+    { name: "William Kim", role: "Frontend Developer @ NextGen", branch: "CSE", avatarId: "william-kim" }
+]
+
 export default function AdminDashboardPage() {
   const [chartData, setChartData] = useState<ChartData[]>([]);
 
   useEffect(() => {
+    // Generate data on the client to avoid hydration mismatch
     setChartData([
       { month: "January", total: Math.floor(Math.random() * 100) + 50 },
       { month: "February", total: Math.floor(Math.random() * 100) + 50 },
@@ -52,6 +61,8 @@ export default function AdminDashboardPage() {
       { month: "June", total: Math.floor(Math.random() * 100) + 50 },
     ]);
   }, []);
+  
+  const getAvatar = (id: string) => PlaceHolderImages.find(p => p.id === id);
 
   return (
     <div className="flex flex-col gap-4">
@@ -104,7 +115,7 @@ export default function AdminDashboardPage() {
             <CardDescription>January - June 2024</CardDescription>
           </CardHeader>
           <CardContent>
-             <ChartContainer config={chartConfig}>
+             <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
               <BarChart accessibilityLayer data={chartData}>
                 <CartesianGrid vertical={false} />
                 <XAxis
@@ -132,65 +143,31 @@ export default function AdminDashboardPage() {
               </CardDescription>
             </div>
             <Button asChild size="sm" className="ml-auto gap-1">
-              <Link href="#">
+              <Link href="/admin/placements">
                 View All
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </Button>
           </CardHeader>
           <CardContent className="grid gap-8">
-            <div className="flex items-center gap-4">
-              <Avatar className="hidden h-9 w-9 sm:flex">
-                <AvatarImage src="https://picsum.photos/seed/1/100/100" alt="Avatar" data-ai-hint="person face" />
-                <AvatarFallback>OM</AvatarFallback>
-              </Avatar>
-              <div className="grid gap-1">
-                <p className="text-sm font-medium leading-none">Olivia Martin</p>
-                <p className="text-sm text-muted-foreground">
-                  Software Engineer @ Innovate Inc.
-                </p>
-              </div>
-              <div className="ml-auto font-medium">CSE</div>
-            </div>
-            <div className="flex items-center gap-4">
-              <Avatar className="hidden h-9 w-9 sm:flex">
-                <AvatarImage src="https://picsum.photos/seed/2/100/100" alt="Avatar" data-ai-hint="person face" />
-                <AvatarFallback>JL</AvatarFallback>
-              </Avatar>
-              <div className="grid gap-1">
-                <p className="text-sm font-medium leading-none">Jackson Lee</p>
-                <p className="text-sm text-muted-foreground">
-                  Data Analyst @ DataDriven Co.
-                </p>
-              </div>
-              <div className="ml-auto font-medium">ECE</div>
-            </div>
-            <div className="flex items-center gap-4">
-              <Avatar className="hidden h-9 w-9 sm:flex">
-                <AvatarImage src="https://picsum.photos/seed/3/100/100" alt="Avatar" data-ai-hint="person face" />
-                <AvatarFallback>IS</AvatarFallback>
-              </Avatar>
-              <div className="grid gap-1">
-                <p className="text-sm font-medium leading-none">Isabella Nguyen</p>
-                <p className="text-sm text-muted-foreground">
-                  AI/ML Intern @ QuantumLeap
-                </p>
-              </div>
-              <div className="ml-auto font-medium">IT</div>
-            </div>
-            <div className="flex items-center gap-4">
-              <Avatar className="hidden h-9 w-9 sm:flex">
-                <AvatarImage src="https://picsum.photos/seed/4/100/100" alt="Avatar" data-ai-hint="person face" />
-                <AvatarFallback>WM</AvatarFallback>
-              </Avatar>
-              <div className="grid gap-1">
-                <p className="text-sm font-medium leading-none">William Kim</p>
-                <p className="text-sm text-muted-foreground">
-                  Frontend Developer @ NextGen
-                </p>
-              </div>
-              <div className="ml-auto font-medium">CSE</div>
-            </div>
+            {recentPlacements.map(p => {
+                 const avatar = getAvatar(p.avatarId);
+                 return (
+                    <div key={p.name} className="flex items-center gap-4">
+                        <Avatar className="hidden h-9 w-9 sm:flex">
+                        <AvatarImage src={avatar?.imageUrl} alt={p.name} data-ai-hint={avatar?.imageHint} />
+                        <AvatarFallback>{p.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                        </Avatar>
+                        <div className="grid gap-1">
+                        <p className="text-sm font-medium leading-none">{p.name}</p>
+                        <p className="text-sm text-muted-foreground">
+                           {p.role}
+                        </p>
+                        </div>
+                        <div className="ml-auto font-medium">{p.branch}</div>
+                    </div>
+                );
+            })}
           </CardContent>
         </Card>
       </div>
