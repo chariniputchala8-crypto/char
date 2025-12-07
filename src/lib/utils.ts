@@ -8,11 +8,25 @@ export function cn(...inputs: ClassValue[]) {
 
 export function getPageTitle(pathname: string): string {
   const segments = pathname.split('/').filter(Boolean);
-  if (segments.length === 0) return 'Dashboard';
+
+  // Handle /dashboard specially
+  if (pathname === '/dashboard') return 'Dashboard';
+
+  if (segments.length === 0) return '';
   
   const lastSegment = segments[segments.length - 1];
   
-  if (lastSegment === 'dashboard') return 'Dashboard';
+  // If the path is something like /dashboard/settings, it will correctly pick 'settings'
+  if (lastSegment === 'dashboard' && segments.length > 1) {
+    const pageSegment = segments[segments.length - 1];
+     return pageSegment
+      .split('-')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  }
+  
+  if (lastSegment === 'admin') return 'Dashboard';
+
 
   return lastSegment
     .split('-')

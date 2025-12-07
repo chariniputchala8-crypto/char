@@ -11,6 +11,7 @@ import {
   MessagesSquare,
   Map,
   Calendar as CalendarIcon,
+  PieChart,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -23,6 +24,7 @@ const navItems = [
   { href: "/dashboard/resume", icon: FileText, label: "Resume Assistant" },
   { href: "/dashboard/interview-simulator", icon: MessagesSquare, label: "Interview Simulator" },
   { href: "/dashboard/skill-roadmap", icon: Map, label: "Skill Roadmap" },
+  { href: "/dashboard/balance-tracker", icon: PieChart, label: "Balance Tracker" },
 ];
 
 export function StudentSidebarNav() {
