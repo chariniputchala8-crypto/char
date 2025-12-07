@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { Brain, Coffee, Dumbbell, Gamepad2, Plus, Trash2 } from 'lucide-react';
+import { Brain, Coffee, Dumbbell, Gamepad2, Plus, Trash2, PieChart as PieChartIcon } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
 const activityTypes = [
@@ -81,7 +81,7 @@ export default function BalanceTrackerPage() {
             <CardDescription>A visual breakdown of your activities for today.</CardDescription>
           </CardHeader>
           <CardContent className="h-[400px]">
-             {activities.length > 0 ? (
+             {activities.length > 0 && chartData.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                     <Pie data={chartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={120} label>
@@ -95,7 +95,7 @@ export default function BalanceTrackerPage() {
                 </ResponsiveContainer>
              ) : (
                 <div className="flex flex-col items-center justify-center h-full text-center">
-                    <PieChart className="h-24 w-24 text-muted-foreground" />
+                    <PieChartIcon className="h-24 w-24 text-muted-foreground" />
                     <p className="mt-4 text-muted-foreground">Log your first activity to see your balance chart.</p>
                 </div>
              )}
@@ -134,9 +134,7 @@ export default function BalanceTrackerPage() {
                             </Select>
                       </div>
                       <div className="space-y-2">
-                          <Label htmlFor="activity-hours">Hours Spent</Label>
-                          <Input id="activity-hours" type="number" placeholder="e.g., 2.5" value={activityHours} onChange={e => setActivityHours(e.target.value)} min="0.1" step="0.1" />
-                      </div>
+                          <Label htmlFor="activity-hours">Hours Spent</Label>                          <Input id="activity-hours" type="number" placeholder="e.g., 2.5" value={activityHours} onChange={e => setActivityHours(e.target.value)} min="0.1" step="0.1" />                      </div>
                       <Button type="submit" className="w-full">
                           <Plus className="mr-2 h-4 w-4" /> Add Activity
                       </Button>
@@ -150,7 +148,8 @@ export default function BalanceTrackerPage() {
               </CardHeader>
               <CardContent className="space-y-3 max-h-60 overflow-auto">
                   {activities.map((act, index) => {
-                      const typeInfo = activityTypes.find(t => t.value === act.type)!;
+                      const typeInfo = activityTypes.find(t => t.value === act.type);
+                      if (!typeInfo) return null;
                       return (
                           <div key={index} className="flex items-center justify-between p-2 bg-muted rounded-md">
                               <div className="flex items-center gap-3">
