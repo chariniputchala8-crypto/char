@@ -52,7 +52,10 @@ export function LoginForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     startTransition(async () => {
       try {
-        await signInWithEmailAndPassword(auth, values.email, values.password);
+        // Use a demo account for admin, or the specified for student
+        const email = values.role === 'admin' ? 'admin@collegecentral.edu' : values.email;
+
+        await signInWithEmailAndPassword(auth, email, values.password);
 
         toast({
           title: "Login Successful",
@@ -88,6 +91,18 @@ export function LoginForm() {
       }
     });
   }
+  
+  const handleRoleChange = (role: 'student' | 'admin') => {
+    form.setValue('role', role);
+    if (role === 'admin') {
+      form.setValue('email', 'admin@collegecentral.edu');
+      form.setValue('password', 'password');
+    } else {
+      form.setValue('email', 'alex.doe@collegecentral.edu');
+      form.setValue('password', 'password');
+    }
+  };
+
 
   return (
     <Form {...form}>
@@ -99,7 +114,7 @@ export function LoginForm() {
             <FormItem>
               <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input placeholder="name@example.com" {...field} />
+                <Input placeholder="name@example.com" {...field} disabled={form.getValues('role') === 'admin'} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -113,7 +128,7 @@ export function LoginForm() {
               <FormLabel>Password</FormLabel>
               <FormControl>
                  <div className="relative">
-                  <Input type={showPassword ? 'text' : 'password'} placeholder="••••••••" {...field} />
+                  <Input type={showPassword ? 'text' : 'password'} placeholder="••••••••" {...field} disabled={form.getValues('role') === 'admin'} />
                   <Button
                     type="button"
                     variant="ghost"
@@ -138,7 +153,7 @@ export function LoginForm() {
               <FormLabel>Select your role</FormLabel>
               <FormControl>
                 <RadioGroup
-                  onValueChange={field.onChange}
+                  onValueChange={(value) => handleRoleChange(value as 'student' | 'admin')}
                   defaultValue={field.value}
                   className="flex flex-wrap gap-x-4 gap-y-2"
                 >

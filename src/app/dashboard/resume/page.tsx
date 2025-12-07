@@ -21,26 +21,30 @@ export default function ResumePage() {
   const [state, formAction, isPending] = useActionState(analyzeResumeAction, initialState);
   const [resumeText, setResumeText] = useState('');
   const [fileName, setFileName] = useState('');
+  const [fileError, setFileError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      setFileName(file.name);
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const text = e.target?.result as string;
-        setResumeText(text);
-      };
-      reader.onerror = () => {
-         setFileName('Error reading file');
-         setResumeText('');
-      }
-      // For now, we only support text-based files. PDF parsing requires more setup.
+      setFileError('');
+      // We only support text-based files. PDF parsing requires more setup.
       if (file.type.startsWith('text/') || file.name.endsWith('.md')) {
+        setFileName(file.name);
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const text = e.target?.result as string;
+          setResumeText(text);
+        };
+        reader.onerror = () => {
+          setFileError('Error reading file.');
+          setFileName('');
+          setResumeText('');
+        }
         reader.readAsText(file);
       } else {
-        setFileName(`Unsupported file: ${file.name}`);
+        setFileError(`Unsupported file type: "${file.type}". Please upload a .txt or .md file.`);
+        setFileName(file.name);
         setResumeText('');
       }
     }
@@ -71,6 +75,9 @@ export default function ResumePage() {
                   <p className="text-xs text-muted-foreground">{fileName || "TXT or MD files"}</p>
                 </div>
               </div>
+               {fileError && (
+                <p className="text-sm text-destructive mt-2">{fileError}</p>
+              )}
             </div>
 
             <div className="relative">
@@ -93,6 +100,7 @@ export default function ResumePage() {
                 onChange={(e) => {
                     setResumeText(e.target.value);
                     if (fileName) setFileName('');
+                    if (fileError) setFileError('');
                 }}
               />
             </div>

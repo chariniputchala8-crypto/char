@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/table";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
 const placements = [
   { student: "Olivia Martin", company: "Innovate Inc.", role: "Software Engineer", status: "Placed", branch: "CSE" },
@@ -23,12 +22,12 @@ const placements = [
 
 type Status = "Placed" | "Interviewing" | "Applied";
 
-const getBadgeVariant = (status: Status): 'secondary' | 'outline' => {
+const getBadgeVariant = (status: Status): 'default' | 'secondary' | 'outline' => {
     switch (status) {
         case 'Placed':
-            return 'secondary';
+            return 'default';
         case 'Interviewing':
-            return 'outline';
+            return 'secondary';
         case 'Applied':
             return 'outline';
         default:
@@ -53,7 +52,6 @@ export default function AdminPlacementsPage() {
               <TableHead>Role</TableHead>
               <TableHead>Branch</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead><span className="sr-only">Actions</span></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -67,9 +65,6 @@ export default function AdminPlacementsPage() {
                   <Badge variant={getBadgeVariant(p.status as Status)}>
                     {p.status}
                   </Badge>
-                </TableCell>
-                <TableCell>
-                  <Button variant="outline" size="sm">Edit</Button>
                 </TableCell>
               </TableRow>
             ))}
