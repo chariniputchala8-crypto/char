@@ -1,6 +1,6 @@
 
 'use client';
-import { useActionState } from 'react';
+import { useActionState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -17,25 +17,46 @@ const formSchema = z.object({
   dreamJob: z.string().min(2, { message: 'Please enter a valid job title.' }),
 });
 
-const initialState = {
+const initialState: {
+  message: 'success' | 'error' | '';
+  roadmap?: string | null;
+  error?: string | null;
+  jobTitle?: string | null;
+} = {
   message: '',
   roadmap: null,
   error: null,
+  jobTitle: null,
 };
 
 export default function SkillRoadmapPage() {
   const [state, formAction, isPending] = useActionState(generateSkillRoadmapAction, initialState);
+  const resultRef = useRef<HTMLDivElement>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: { dreamJob: '' },
   });
+  
+  useEffect(() => {
+    if (state.message === 'success' || state.message === 'error') {
+      resultRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [state]);
+  
+  // Update form with previous job title if available
+  useEffect(() => {
+    if (state.jobTitle) {
+      form.setValue('dreamJob', state.jobTitle);
+    }
+  }, [state.jobTitle, form]);
+
 
   return (
     <div className="space-y-8">
-      <div className="text-center">
+      <div className="text-center px-4">
         <h1 className="text-3xl font-bold font-headline tracking-tight">Personalized Skill Roadmap</h1>
-        <p className="mt-2 text-muted-foreground">
+        <p className="mt-2 text-muted-foreground max-w-2xl mx-auto">
           Enter your dream job, and our AI will generate a step-by-step learning path to help you get there.
         </p>
       </div>
@@ -49,7 +70,7 @@ export default function SkillRoadmapPage() {
         </CardHeader>
         <CardContent>
           <Form {...form}>
-            <form action={formAction} onSubmit={form.handleSubmit(() => form.trigger().then(isValid => isValid && formAction(new FormData(form.control._formRef.current))))} className="flex items-start gap-4">
+            <form action={formAction} className="flex items-start gap-4">
               <FormField
                 control={form.control}
                 name="dreamJob"
@@ -63,23 +84,30 @@ export default function SkillRoadmapPage() {
                 )}
               />
               <Button type="submit" disabled={isPending}>
-                {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Generate Roadmap
+                {isPending ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Generating...
+                  </>
+                ) : (
+                  'Generate Roadmap'
+                )}
               </Button>
             </form>
           </Form>
         </CardContent>
       </Card>
       
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-4xl mx-auto" ref={resultRef}>
         {isPending && (
-            <div className="flex flex-col items-center justify-center p-10 space-y-4">
+            <div className="flex flex-col items-center justify-center p-10 space-y-4 text-center">
                 <Map className="h-12 w-12 animate-pulse text-primary" />
-                <p className="text-muted-foreground">Generating your personalized roadmap...</p>
+                <p className="text-muted-foreground font-semibold">Generating your personalized roadmap...</p>
+                <p className="text-sm text-muted-foreground">This may take a moment. Please wait.</p>
             </div>
         )}
 
-        {state?.error && (
+        {state?.error && !isPending && (
             <Alert variant="destructive">
                 <XCircle className="h-4 w-4" />
                 <AlertTitle>Error</AlertTitle>
@@ -87,23 +115,24 @@ export default function SkillRoadmapPage() {
             </Alert>
         )}
 
-        {state?.roadmap && (
-            <Card className="shadow-xl">
+        {state?.roadmap && !isPending && (
+            <Card className="shadow-xl animate-in fade-in-50 duration-500">
                 <CardHeader>
                   <CardTitle className="text-2xl font-headline flex items-center gap-3">
                     <Sparkles className="h-6 w-6 text-accent" />
-                    Your Roadmap to becoming a {form.getValues('dreamJob')}
+                    Your Roadmap to becoming a {state.jobTitle}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="prose prose-blue dark:prose-invert max-w-none">
+                <CardContent className="prose dark:prose-invert max-w-none prose-headings:font-headline prose-h2:text-xl prose-h3:text-lg">
                     <ReactMarkdown
                       components={{
-                        h1: ({node, ...props}) => <h2 className="text-xl font-bold mt-6 mb-2" {...props} />,
-                        h2: ({node, ...props}) => <h3 className="text-lg font-semibold mt-4 mb-2" {...props} />,
-                        h3: ({node, ...props}) => <h4 className="text-md font-semibold mt-2 mb-1" {...props} />,
-                        ul: ({node, ...props}) => <ul className="list-disc pl-5 space-y-1" {...props} />,
-                        ol: ({node, ...props}) => <ol className="list-decimal pl-5 space-y-1" {...props} />,
-                        p: ({node, ...props}) => <p className="mb-2" {...props} />,
+                        h1: ({node, ...props}) => <h2 {...props} />,
+                        h2: ({node, ...props}) => <h3 {...props} />,
+                        h3: ({node, ...props}) => <h4 {...props} />,
+                        ul: ({node, ...props}) => <ul className="list-disc pl-5 space-y-2" {...props} />,
+                        ol: ({node, ...props}) => <ol className="list-decimal pl-5 space-y-2" {...props} />,
+                        p: ({node, ...props}) => <p className="leading-relaxed" {...props} />,
+                        strong: ({node, ...props}) => <strong className="font-semibold" {...props} />,
                       }}
                     >
                       {state.roadmap}

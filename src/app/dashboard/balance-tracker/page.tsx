@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { Brain, Coffee, Dumbbell, Gamepad2, Plus, Trash2, PieChart as PieChartIcon } from 'lucide-react';
+import { Brain, Coffee, Dumbbell, Gamepad2, Plus, Trash2, PieChart as PieChartIcon, Clock } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
 const activityTypes = [
@@ -39,10 +39,10 @@ export default function BalanceTrackerPage() {
 
   const handleAddActivity = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activityName || !activityType || !activityHours) {
+    if (!activityName || !activityType || !activityHours || parseFloat(activityHours) <= 0) {
         toast({
-            title: "Missing Information",
-            description: "Please fill out all fields to add an activity.",
+            title: "Invalid Input",
+            description: "Please fill out all fields with valid values.",
             variant: "destructive"
         })
       return;
@@ -61,8 +61,14 @@ export default function BalanceTrackerPage() {
   };
 
   const handleDeleteActivity = (index: number) => {
+    const activityToDelete = activities[index];
     const newActivities = activities.filter((_, i) => i !== index);
     setActivities(newActivities);
+     toast({
+        title: "Activity Removed",
+        description: `Removed "${activityToDelete.name}".`,
+        variant: "destructive"
+    })
   };
   
   const chartData = activityTypes.map(type => {
@@ -71,10 +77,12 @@ export default function BalanceTrackerPage() {
         .reduce((sum, act) => sum + act.hours, 0);
       return { name: type.label, value: totalHours, color: type.color };
     }).filter(item => item.value > 0);
+    
+  const totalHoursLogged = activities.reduce((sum, act) => sum + act.hours, 0);
 
   return (
-    <div className="grid md:grid-cols-3 gap-6">
-      <div className="md:col-span-2">
+    <div className="grid lg:grid-cols-3 gap-6">
+      <div className="lg:col-span-2">
         <Card>
           <CardHeader>
             <CardTitle>Daily Balance Overview</CardTitle>
@@ -84,17 +92,26 @@ export default function BalanceTrackerPage() {
              {activities.length > 0 && chartData.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
-                    <Pie data={chartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={120} label>
+                    <Pie data={chartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={120} labelLine={false} label={({ cx, cy, midAngle, innerRadius, outerRadius, percent }) => {
+                        const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
+                        const x = cx + radius * Math.cos(-midAngle * (Math.PI / 180));
+                        const y = cy + radius * Math.sin(-midAngle * (Math.PI / 180));
+                        return (
+                          <text x={x} y={y} fill="white" textAnchor={x > cx ? 'start' : 'end'} dominantBaseline="central">
+                            {`${(percent * 100).toFixed(0)}%`}
+                          </text>
+                        );
+                      }}>
                         {chartData.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={entry.color} />
                         ))}
                     </Pie>
-                    <Tooltip formatter={(value: number) => `${value} hours`} />
+                    <Tooltip formatter={(value: number) => `${value.toFixed(1)} hours`} />
                     <Legend />
                     </PieChart>
                 </ResponsiveContainer>
              ) : (
-                <div className="flex flex-col items-center justify-center h-full text-center">
+                <div className="flex flex-col items-center justify-center h-full text-center border-2 border-dashed rounded-lg">
                     <PieChartIcon className="h-24 w-24 text-muted-foreground" />
                     <p className="mt-4 text-muted-foreground">Log your first activity to see your balance chart.</p>
                 </div>
@@ -107,7 +124,7 @@ export default function BalanceTrackerPage() {
           <Card>
               <CardHeader>
                   <CardTitle>Log Your Activities</CardTitle>
-                  <CardDescription>Add your activities for today to track your balance.</CardDescription>
+                  <CardDescription>Add activities to track your balance.</CardDescription>
               </CardHeader>
               <CardContent>
                   <form onSubmit={handleAddActivity} className="space-y-4">
@@ -117,7 +134,7 @@ export default function BalanceTrackerPage() {
                       </div>
                       <div className="space-y-2">
                           <Label htmlFor="activity-type">Category</Label>
-                           <Select value={activityType} onValuechange={setActivityType}>
+                           <Select value={activityType} onValueChange={setActivityType}>
                                 <SelectTrigger id="activity-type">
                                     <SelectValue placeholder="Select a category" />
                                 </SelectTrigger>
@@ -134,7 +151,9 @@ export default function BalanceTrackerPage() {
                             </Select>
                       </div>
                       <div className="space-y-2">
-                          <Label htmlFor="activity-hours">Hours Spent</Label>                          <Input id="activity-hours" type="number" placeholder="e.g., 2.5" value={activityHours} onChange={e => setActivityHours(e.target.value)} min="0.1" step="0.1" />                      </div>
+                          <Label htmlFor="activity-hours">Hours Spent</Label>                          
+                          <Input id="activity-hours" type="number" placeholder="e.g., 2.5" value={activityHours} onChange={e => setActivityHours(e.target.value)} min="0.1" step="0.1" />
+                      </div>
                       <Button type="submit" className="w-full">
                           <Plus className="mr-2 h-4 w-4" /> Add Activity
                       </Button>
@@ -143,11 +162,11 @@ export default function BalanceTrackerPage() {
           </Card>
 
           <Card>
-              <CardHeader>
+              <CardHeader className="pb-2">
                   <CardTitle>Today's Log</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3 max-h-60 overflow-auto">
-                  {activities.map((act, index) => {
+              <CardContent className="space-y-3 max-h-60 overflow-y-auto px-6 pb-4">
+                  {activities.length > 0 ? activities.map((act, index) => {
                       const typeInfo = activityTypes.find(t => t.value === act.type);
                       if (!typeInfo) return null;
                       return (
@@ -166,9 +185,15 @@ export default function BalanceTrackerPage() {
                               </Button>
                           </div>
                       );
-                  })}
-                  {activities.length === 0 && <p className="text-sm text-center text-muted-foreground py-4">No activities logged yet.</p>}
+                  }) : <p className="text-sm text-center text-muted-foreground py-4">No activities logged yet.</p>}
               </CardContent>
+                <CardFooter className="pt-2">
+                     <div className="flex items-center w-full text-sm font-medium text-muted-foreground">
+                        <Clock className="h-4 w-4 mr-2" />
+                        Total Hours Logged: 
+                        <span className="ml-auto font-bold text-foreground">{totalHoursLogged.toFixed(1)}</span>
+                     </div>
+                </CardFooter>
           </Card>
       </div>
 

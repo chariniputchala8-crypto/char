@@ -15,11 +15,10 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { toast } from '@/hooks/use-toast';
 import { Eye, EyeOff } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 
 const formSchema = z.object({
   email: z.string().email({
@@ -36,6 +35,7 @@ const formSchema = z.object({
 export function LoginForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [isPending, startTransition] = useTransition();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -47,16 +47,20 @@ export function LoginForm() {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    toast({
-      title: "Login Successful",
-      description: `Welcome! Redirecting to your ${values.role} dashboard...`,
-    });
+    // Here you would typically handle real authentication
+    // For this demo, we'll just show a toast and redirect
+    startTransition(() => {
+        toast({
+          title: "Login Successful",
+          description: `Welcome! Redirecting to your ${values.role} dashboard...`,
+        });
 
-    if (values.role === 'admin') {
-      router.push('/admin/login');
-    } else {
-      router.push('/dashboard');
-    }
+        if (values.role === 'admin') {
+          router.push('/admin/login'); // Or directly to /admin if login logic is unified
+        } else {
+          router.push('/dashboard');
+        }
+    });
   }
 
   return (
@@ -90,6 +94,7 @@ export function LoginForm() {
                     size="icon"
                     className="absolute inset-y-0 right-0 h-full px-3 text-muted-foreground"
                     onClick={() => setShowPassword(!showPassword)}
+                    tabIndex={-1}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </Button>
@@ -109,25 +114,25 @@ export function LoginForm() {
                 <RadioGroup
                   onValueChange={field.onChange}
                   defaultValue={field.value}
-                  className="flex space-x-4"
+                  className="flex flex-wrap gap-x-4 gap-y-2"
                 >
                   <FormItem className="flex items-center space-x-2 space-y-0">
                     <FormControl>
                       <RadioGroupItem value="student" />
                     </FormControl>
-                    <FormLabel className="font-normal">Student</FormLabel>
+                    <FormLabel className="font-normal cursor-pointer">Student</FormLabel>
                   </FormItem>
                   <FormItem className="flex items-center space-x-2 space-y-0">
                     <FormControl>
                       <RadioGroupItem value="teacher" />
                     </FormControl>
-                    <FormLabel className="font-normal">Teacher</FormLabel>
+                    <FormLabel className="font-normal cursor-pointer">Teacher</FormLabel>
                   </FormItem>
                   <FormItem className="flex items-center space-x-2 space-y-0">
                     <FormControl>
                       <RadioGroupItem value="admin" />
                     </FormControl>
-                    <FormLabel className="font-normal">Admin</FormLabel>
+                    <FormLabel className="font-normal cursor-pointer">Admin</FormLabel>
                   </FormItem>
                 </RadioGroup>
               </FormControl>
@@ -135,8 +140,8 @@ export function LoginForm() {
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
-          Log In
+        <Button type="submit" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" disabled={isPending}>
+          {isPending ? 'Logging in...' : 'Log In'}
         </Button>
       </form>
     </Form>
