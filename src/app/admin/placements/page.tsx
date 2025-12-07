@@ -1,20 +1,64 @@
 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Briefcase } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+
+const placements = [
+  { student: "Olivia Martin", company: "Innovate Inc.", role: "Software Engineer", status: "Placed", branch: "CSE" },
+  { student: "Jackson Lee", company: "DataDriven Co.", role: "Data Analyst", status: "Placed", branch: "ECE" },
+  { student: "Isabella Nguyen", company: "QuantumLeap", role: "AI/ML Intern", status: "Interviewing", branch: "IT" },
+  { student: "William Kim", company: "NextGen", role: "Frontend Developer", status: "Applied", branch: "CSE" },
+  { student: "Sophia Davis", company: "Innovate Inc.", role: "Backend Developer", status: "Applied", branch: "CSE" },
+  { student: "Liam Garcia", company: "CloudSphere", role: "Cloud Engineer", status: "Interviewing", branch: "IT" },
+];
+
 
 export default function AdminPlacementsPage() {
   return (
     <Card>
       <CardHeader>
         <CardTitle>Manage Placements</CardTitle>
-        <CardDescription>Oversee and manage placement opportunities.</CardDescription>
+        <CardDescription>Oversee and manage student placement opportunities.</CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col items-center justify-center text-center p-12 border-2 border-dashed rounded-lg">
-        <Briefcase className="h-16 w-16 text-muted-foreground" />
-        <p className="mt-4 text-lg font-semibold">Placement Management Coming Soon</p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          This section will allow you to add, edit, and track company placements.
-        </p>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Student</TableHead>
+              <TableHead>Company</TableHead>
+              <TableHead>Role</TableHead>
+              <TableHead>Branch</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead><span className="sr-only">Actions</span></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {placements.map((p) => (
+              <TableRow key={p.student}>
+                <TableCell className="font-medium">{p.student}</TableCell>
+                <TableCell>{p.company}</TableCell>
+                <TableCell>{p.role}</TableCell>
+                <TableCell>{p.branch}</TableCell>
+                <TableCell>
+                  <Badge variant={p.status === 'Placed' ? 'default' : p.status === 'Interviewing' ? 'secondary' : 'outline'}>
+                    {p.status}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <Button variant="outline" size="sm">Edit</Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       </CardContent>
     </Card>
   );

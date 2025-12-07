@@ -1,12 +1,13 @@
 
+'use client';
 import {
   Activity,
   ArrowUpRight,
   Briefcase,
   CalendarCheck,
   CreditCard,
-  DollarSign,
   FileText,
+  MessageCircle,
   Users,
 } from "lucide-react";
 
@@ -31,6 +32,7 @@ import {
 import { Progress } from "@/components/ui/progress";
 import Link from "next/link";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { CollegeAssistantChat } from "@/components/chat/college-assistant-chat";
 
 export default function DashboardPage() {
   const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
@@ -103,89 +105,18 @@ export default function DashboardPage() {
       </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
         <Card className="col-span-4">
-          <CardHeader className="flex flex-row items-center">
-             <div className="grid gap-2">
-              <CardTitle>Upcoming Placements</CardTitle>
-              <CardDescription>
-                New placement and internship opportunities.
-              </CardDescription>
-            </div>
-            <Button asChild size="sm" className="ml-auto gap-1 bg-accent hover:bg-accent/90 text-accent-foreground">
-              <Link href="/dashboard/placements">
-                View All
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Company</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead className="hidden md:table-cell">
-                    Application Deadline
-                  </TableHead>
-                  <TableHead>
-                    <span className="sr-only">Actions</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow>
-                  <TableCell>
-                    <div className="font-medium">Innovate Inc.</div>
-                    <div className="hidden text-sm text-muted-foreground md:inline">
-                      Tech Park, Bangalore
-                    </div>
-                  </TableCell>
-                   <TableCell>
-                    <Badge variant="outline">Software Engineer Intern</Badge>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    July 30, 2024
-                  </TableCell>
-                  <TableCell>
-                     <Button size="sm" variant="outline">Apply</Button>
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                   <TableCell>
-                    <div className="font-medium">DataDriven Co.</div>
-                    <div className="hidden text-sm text-muted-foreground md:inline">
-                      Remote
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                     <Badge variant="outline">Data Analyst</Badge>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    August 5, 2024
-                  </TableCell>
-                  <TableCell>
-                     <Button size="sm" variant="outline">Apply</Button>
-                  </TableCell>
-                </TableRow>
-                 <TableRow>
-                  <TableCell>
-                    <div className="font-medium">QuantumLeap</div>
-                    <div className="hidden text-sm text-muted-foreground md:inline">
-                      Hitech City, Hyderabad
-                    </div>
-                  </TableCell>
-                   <TableCell>
-                    <Badge variant="outline">AI/ML Intern</Badge>
-                  </TableCell>
-                  <TableCell className="hidden md-table-cell">
-                    August 10, 2024
-                  </TableCell>
-                  <TableCell>
-                     <Button size="sm" variant="outline">Apply</Button>
-                  </TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </CardContent>
+            <CardHeader className="flex flex-row items-center">
+                <div className="grid gap-2">
+                    <CardTitle>College Assistant</CardTitle>
+                    <CardDescription>
+                    Have questions? Ask our AI assistant anything about the college.
+                    </CardDescription>
+                </div>
+                <MessageCircle className="h-6 w-6 ml-auto text-primary" />
+            </CardHeader>
+            <CardContent>
+                <CollegeAssistantChat />
+            </CardContent>
         </Card>
         <Card className="col-span-4 lg:col-span-3">
           <CardHeader>

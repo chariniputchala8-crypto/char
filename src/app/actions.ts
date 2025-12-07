@@ -4,6 +4,7 @@
 import { analyzeResume, AnalyzeResumeOutput } from '@/ai/flows/resume-assistant';
 import { interviewSimulator, InterviewSimulatorOutput } from '@/ai/flows/interview-simulator';
 import { generateSkillRoadmap } from '@/ai/flows/skill-roadmap';
+import { collegeAssistant, CollegeAssistantOutput } from '@/ai/flows/college-assistant';
 import { z } from 'zod';
 
 // For useActionState: Resume Analysis
@@ -94,4 +95,34 @@ export async function generateSkillRoadmapAction(
     console.error(error);
     return { message: 'error', error: 'Failed to generate roadmap.', roadmap: null };
   }
+}
+
+// For standard server action: College Assistant Chatbot
+interface ChatbotState {
+    message: 'success' | 'error';
+    response?: CollegeAssistantOutput;
+    error?: string;
+}
+
+const chatbotSchema = z.object({
+    question: z.string(),
+    history: z.array(z.object({
+        role: z.enum(['user', 'assistant']),
+        content: z.string(),
+    })).optional(),
+});
+
+export async function collegeAssistantAction(input: z.infer<typeof chatbotSchema>): Promise<ChatbotState> {
+    const parsed = chatbotSchema.safeParse(input);
+    if (!parsed.success) {
+        return { message: 'error', error: 'Invalid input' };
+    }
+
+    try {
+        const response = await collegeAssistant(parsed.data);
+        return { message: 'success', response };
+    } catch (error) {
+        console.error(error);
+        return { message: 'error', error: 'Failed to get response from assistant.' };
+    }
 }
