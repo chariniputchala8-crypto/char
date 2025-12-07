@@ -16,9 +16,10 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useCollection } from "@/firebase";
 import { collection } from "firebase/firestore";
 import { useFirestore } from "@/firebase/provider";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 type Student = {
+  id: string;
   name: string;
   email: string;
   branch: string;
@@ -29,12 +30,23 @@ type Student = {
 
 export default function AdminStudentsPage() {
   const firestore = useFirestore();
+  const [searchTerm, setSearchTerm] = useState('');
+
   const studentsQuery = useMemo(() => {
     if (!firestore) return null;
     return collection(firestore, 'students');
   }, [firestore]);
 
   const { data: students, loading } = useCollection<Student>(studentsQuery);
+
+  const filteredStudents = useMemo(() => {
+    if (!students) return [];
+    return students.filter(student =>
+      student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      student.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      student.branch.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [students, searchTerm]);
 
   return (
     <Card>
@@ -46,6 +58,8 @@ export default function AdminStudentsPage() {
             <Input
                 placeholder="Search by name, email, or branch..."
                 className="pl-10"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
             />
         </div>
       </CardHeader>
@@ -56,13 +70,16 @@ export default function AdminStudentsPage() {
             <p className="ml-2 text-muted-foreground">Loading students...</p>
           </div>
         )}
-        {!loading && students && students.length === 0 && (
+        {!loading && filteredStudents.length === 0 && (
             <div className="text-center text-muted-foreground p-10">
-                <p>No students found in the database.</p>
-                <p className="text-sm">You can add students through your backend or a dedicated admin form.</p>
+                <p>No students found.</p>
+                {searchTerm ? 
+                    <p className="text-sm">Try adjusting your search.</p> :
+                    <p className="text-sm">You can add students through your backend or a dedicated admin form.</p>
+                }
             </div>
         )}
-        {!loading && students && students.length > 0 && (
+        {!loading && filteredStudents.length > 0 && (
           <Table>
             <TableHeader>
               <TableRow>
@@ -73,8 +90,8 @@ export default function AdminStudentsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {students.map((student) => (
-                <TableRow key={student.email}>
+              {filteredStudents.map((student) => (
+                <TableRow key={student.id}>
                   <TableCell>
                     <div className="flex items-center gap-3">
                       <Avatar className="h-9 w-9">
