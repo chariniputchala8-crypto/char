@@ -1,5 +1,5 @@
 
-
+'use client';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -12,15 +12,14 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Bell, Home, LogOut, Menu, Settings, User } from 'lucide-react';
+import { Bell, LogOut, Menu, Settings, User } from 'lucide-react';
 import Link from 'next/link';
 import { StudentSidebarNav } from './student-sidebar-nav';
 import { getPageTitle } from '@/lib/utils';
-import { headers } from 'next/headers';
-
+import { usePathname } from 'next/navigation';
 
 export function Header() {
-  const pathname = headers().get('next-url') || '';
+  const pathname = usePathname();
   const avatar = PlaceHolderImages.find(p => p.id === 'user-avatar');
 
   return (
@@ -73,16 +72,18 @@ export function Header() {
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>My Account</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem>
-            <User className="mr-2 h-4 w-4" />
-            <span>Profile</span>
+          <DropdownMenuItem asChild>
+            <Link href="/dashboard/profile" className='flex items-center w-full'>
+              <User className="mr-2 h-4 w-4" />
+              <span>Profile</span>
+            </Link>
           </DropdownMenuItem>
           <DropdownMenuItem>
             <Settings className="mr-2 h-4 w-4" />
             <span>Settings</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem>
+          <DropdownMenuItem asChild>
              <Link href="/" className='flex items-center w-full'>
                 <LogOut className="mr-2 h-4 w-4" />
                 <span>Log out</span>
