@@ -91,7 +91,7 @@ export default function BalanceTrackerPage() {
                     </Pie>
                     <Tooltip formatter={(value: number) => `${value} hours`} />
                     <Legend />
-                    </Pie>
+                    </PieChart>
                 </ResponsiveContainer>
              ) : (
                 <div className="flex flex-col items-center justify-center h-full text-center">
@@ -117,7 +117,7 @@ export default function BalanceTrackerPage() {
                       </div>
                       <div className="space-y-2">
                           <Label htmlFor="activity-type">Category</Label>
-                           <Select value={activityType} onValueChange={setActivityType}>
+                           <Select value={activityType} onValuechange={setActivityType}>
                                 <SelectTrigger id="activity-type">
                                     <SelectValue placeholder="Select a category" />
                                 </SelectTrigger>
