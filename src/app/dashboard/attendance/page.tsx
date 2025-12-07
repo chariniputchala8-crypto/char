@@ -39,24 +39,27 @@ export default function AttendancePage() {
   }, [missedClasses, overall.totalAttended, overall.totalClasses, overallPercentage]);
   
   const classesToReachTarget = useMemo(() => {
-    if (targetPercentage <= overallPercentage) {
-      return 0;
+    if (targetPercentage > 100) return Infinity;
+    if (targetPercentage <= overallPercentage) return 0;
+
+    const targetDecimal = targetPercentage / 100;
+    
+    // If target is 100%, we must attend all future classes, which is impossible if we have already missed one.
+    if (targetDecimal === 1 && overall.totalAttended < overall.totalClasses) {
+        return Infinity;
     }
-    const requiredAttended = (targetPercentage / 100) * overall.totalClasses;
-    if (overall.totalAttended >= requiredAttended) {
-        // This case implies we need to add classes that are all attended
-        let neededClasses = 0;
-        let currentAttended = overall.totalAttended;
-        let currentTotal = overall.totalClasses;
-        while ((currentAttended / currentTotal) * 100 < targetPercentage) {
-            currentAttended++;
-            currentTotal++;
-            neededClasses++;
-            if (neededClasses > 1000) return Infinity; // circuit breaker
-        }
-        return neededClasses;
-    }
-    return Math.ceil((targetPercentage / 100 * overall.totalClasses - overall.totalAttended) / (1 - targetPercentage / 100));
+    
+    // Formula: needed = (target * total - attended) / (1 - target)
+    // We need to find 'x' (classes to attend) such that (attended + x) / (total + x) >= target
+    // attended + x >= target * total + target * x
+    // x - target * x >= target * total - attended
+    // x * (1 - target) >= target * total - attended
+    // x >= (target * total - attended) / (1 - target)
+    const requiredClasses = (targetDecimal * overall.totalClasses - overall.totalAttended) / (1 - targetDecimal);
+    
+    if (requiredClasses < 0) return 0;
+
+    return Math.ceil(requiredClasses);
   }, [targetPercentage, overall.totalAttended, overall.totalClasses, overallPercentage]);
 
 
@@ -171,14 +174,14 @@ export default function AttendancePage() {
                     <Label htmlFor="target-percentage">% attendance, I need to attend</Label>
                 </div>
                  <div className="p-4 bg-muted rounded-lg text-center mt-2">
-                    {classesToReachTarget === 0 && targetPercentage <= overallPercentage ? (
+                    {classesToReachTarget === 0 ? (
                          <p className="text-sm">You have already met this target!</p>
                     ) : isFinite(classesToReachTarget) ? (
                         <p className="text-sm">
                             You need to attend the next <span className="font-bold text-primary">{classesToReachTarget}</span> class(es) consecutively.
                         </p>
                     ) : (
-                        <p className="text-sm text-destructive">This target is mathematically unreachable from your current standing.</p>
+                        <p className="text-sm text-destructive">This target is not mathematically reachable from your current standing.</p>
                     )}
                 </div>
               </div>
